@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Galaxy Shooter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cyan: #50c8ff;
+      --orange: #ef9f27;
+      --teal: #5dcaa5;
+      --red: #e24b4a;
+      --white: #e8f4ff;
+      --dark: #050810;
+      --darker: #020408;
+      --gray: #3c3c46;
+      --card-bg: rgba(10, 20, 40, 0.85);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--darker);
+      color: var(--white);
+      font-family: 'Courier Prime', monospace;
+      overflow-x: hidden;
+    }
+
+    /* ── STARFIELD ── */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(2, 4, 8, 0.75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(80, 200, 255, 0.15);
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--cyan);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(232, 244, 255, 0.6);
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .hero-badge {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: var(--teal);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      border: 1px solid rgba(93, 202, 165, 0.4);
+      padding: 6px 16px;
+      border-radius: 2px;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4rem, 12vw, 9rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 .line1 {
+      color: var(--cyan);
+      display: block;
+      text-shadow: 0 0 60px rgba(80, 200, 255, 0.5), 0 0 120px rgba(80, 200, 255, 0.2);
+    }
+
+    .hero h1 .line2 {
+      color: var(--white);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 1rem;
+      color: rgba(232, 244, 255, 0.5);
+      letter-spacing: 0.08em;
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      margin-top: 48px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--darker);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 16px 36px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    .btn-primary:hover {
+      background: #7dd8ff;
+      box-shadow: 0 0 30px rgba(80, 200, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 15px 36px;
+      border: 1px solid rgba(80, 200, 255, 0.5);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(80, 200, 255, 0.08);
+      border-color: var(--cyan);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(232, 244, 255, 0.3);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ── SHIP ILLUSTRATION ── */
+    .hero-ship {
+      margin-top: 48px;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      margin-bottom: 60px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    /* ── ABOUT / INFO ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .info-text p {
+      line-height: 1.8;
+      color: rgba(232, 244, 255, 0.7);
+      margin-bottom: 20px;
+    }
+
+    .info-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(80, 200, 255, 0.1);
+      padding: 28px 24px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+
+    .stat-card:hover { border-color: rgba(80, 200, 255, 0.4); }
+
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(232, 244, 255, 0.4);
+      margin-top: 6px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      position: relative;
+      z-index: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(80, 200, 255, 0.3), transparent);
+      margin: 0 48px;
+    }
+
+    /* ── CONTROLS ── */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .control-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(80, 200, 255, 0.1);
+      padding: 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      transition: all 0.3s;
+    }
+
+    .control-card:hover {
+      border-color: rgba(80, 200, 255, 0.35);
+      background: rgba(10, 30, 60, 0.9);
+      transform: translateY(-3px);
+    }
+
+    .control-icon {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      color: var(--cyan);
+      background: rgba(80, 200, 255, 0.1);
+      border: 1px solid rgba(80, 200, 255, 0.25);
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .control-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .control-desc {
+      font-size: 0.85rem;
+      color: rgba(232, 244, 255, 0.55);
+      line-height: 1.6;
+    }
+
+    /* ── ENEMIES ── */
+    .enemies-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .enemy-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 36px 28px;
+      text-align: center;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .enemy-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .enemy-card.red::before   { background: var(--red); }
+    .enemy-card.orange::before { background: var(--orange); }
+    .enemy-card.teal::before  { background: var(--teal); }
+
+    .enemy-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .enemy-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    .enemy-card.red .enemy-name   { color: var(--red); }
+    .enemy-card.orange .enemy-name { color: var(--orange); }
+    .enemy-card.teal .enemy-name  { color: var(--teal); }
+
+    .enemy-desc {
+      font-size: 0.82rem;
+      color: rgba(232, 244, 255, 0.5);
+      line-height: 1.6;
+    }
+
+    .enemy-hp {
+      margin-top: 16px;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(232, 244, 255, 0.35);
+    }
+
+    /* ── LEADERBOARD ── */
+    .leaderboard {
+      background: var(--card-bg);
+      border: 1px solid rgba(80, 200, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .leaderboard-header {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 100px;
+      padding: 16px 28px;
+      background: rgba(80, 200, 255, 0.07);
+      border-bottom: 1px solid rgba(80, 200, 255, 0.15);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(232, 244, 255, 0.35);
+    }
+
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 100px;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.2s;
+      align-items: center;
+    }
+
+    .leaderboard-row:hover { background: rgba(80, 200, 255, 0.04); }
+
+    .rank {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .rank-1 { color: #ffd700; }
+    .rank-2 { color: #c0c0c0; }
+    .rank-3 { color: #cd7f32; }
+    .rank-other { color: rgba(232, 244, 255, 0.3); font-size: 0.85rem; }
+
+    .player-name {
+      font-size: 0.9rem;
+      color: var(--white);
+    }
+
+    .player-score {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .player-wave {
+      font-size: 0.8rem;
+      color: rgba(232, 244, 255, 0.4);
+    }
+
+    /* ── DOWNLOAD ── */
+    .download-section {
+      background: rgba(10, 20, 40, 0.9);
+      border: 1px solid rgba(80, 200, 255, 0.2);
+      padding: 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-section::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(80, 200, 255, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .download-section h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .download-section p {
+      color: rgba(232, 244, 255, 0.55);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+
+    .download-requirements {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .req-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--teal);
+      border: 1px solid rgba(93, 202, 165, 0.3);
+      padding: 6px 14px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(232, 244, 255, 0.25);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+
+    footer .logo-foot {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      color: rgba(80, 200, 255, 0.4);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.7s ease both;
+    }
+
+    .fade-in-delay-1 { animation-delay: 0.1s; }
+    .fade-in-delay-2 { animation-delay: 0.25s; }
+    .fade-in-delay-3 { animation-delay: 0.4s; }
+    .fade-in-delay-4 { animation-delay: 0.55s; }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(80, 200, 255, 0.2); }
+      50%       { box-shadow: 0 0 40px rgba(80, 200, 255, 0.5); }
+    }
+
+    /* ── SVG SHIP ── */
+    .ship-svg { filter: drop-shadow(0 0 20px rgba(80, 200, 255, 0.6)); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 70px 24px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .enemies-row { grid-template-columns: 1fr; }
+      .leaderboard-header,
+      .leaderboard-row { grid-template-columns: 50px 1fr 100px; }
+      .leaderboard-header span:last-child,
+      .leaderboard-row .player-wave { display: none; }
+      .download-section { padding: 40px 24px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STARFIELD CANVAS -->
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Galaxy Shooter</div>
+  <ul class="nav-links">
+    <li><a href="#about">Info</a></li>
+    <li><a href="#controls">Controls</a></li>
+    <li><a href="#enemies">Gegner</a></li>
+    <li><a href="#rangliste">Rangliste</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge fade-in">— Indie Arcade Game —</div>
+  <h1>
+    <span class="line1 fade-in fade-in-delay-1">Galaxy</span>
+    <span class="line2 fade-in fade-in-delay-2">Shooter</span>
+  </h1>
+
+  <!-- SVG Ship -->
+  <div class="hero-ship fade-in fade-in-delay-3">
+    <svg class="ship-svg" width="120" height="130" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Engine glow -->
+      <ellipse cx="60" cy="105" rx="28" ry="14" fill="rgba(80,160,255,0.25)"/>
+      <ellipse cx="60" cy="108" rx="18" ry="10" fill="rgba(80,160,255,0.18)"/>
+      <!-- Main body -->
+      <polygon points="60,5 96,95 74,72 60,82 46,72 24,95" fill="#b4dcff"/>
+      <!-- Cockpit outer -->
+      <ellipse cx="60" cy="38" rx="16" ry="21" fill="#50c8ff"/>
+      <!-- Cockpit inner -->
+      <ellipse cx="60" cy="40" rx="11" ry="16" fill="#3264b4"/>
+      <!-- Wing lines -->
+      <line x1="24" y1="95" x2="46" y2="57" stroke="#50c8ff" stroke-width="3" stroke-linecap="round"/>
+      <line x1="96" y1="95" x2="74" y2="57" stroke="#50c8ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <p class="hero-sub fade-in fade-in-delay-3">
+    Ein klassisches Space-Shooter Spiel — entwickelt mit Python & Pygame.
+    Verteidige die Galaxis gegen endlose Angriffswellen!
+  </p>
+
+  <div class="hero-actions fade-in fade-in-delay-4">
+    <a href="#download" class="btn-primary">
+      ↓ Download
+    </a>
+    <a href="#about" class="btn-secondary">
+      Mehr erfahren
+    </a>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
+      <path d="M6 0v16M1 11l5 5 5-5" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <div class="section-label">// 01 — Das Spiel</div>
+    <h2 class="section-title">Was ist<br>Galaxy Shooter?</h2>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-text">
+      <p>
+        Galaxy Shooter ist ein klassisches Arcade-Shooter-Spiel, das vollständig in Python
+        mit der Pygame-Bibliothek entwickelt wurde. Du steuerst ein Raumschiff und kämpfst
+        gegen immer stärker werdende Wellen von Feind-Schiffen.
+      </p>
+      <p>
+        Das Spiel enthält prozedural generierte Soundeffekte, ein animiertes Sternenfeld,
+        drei verschiedene Gegnertypen und ein dynamisches Wellenesystem, das mit jeder
+        Runde schwieriger wird.
+      </p>
+      <p>
+        Entwickelt als Schulprojekt — 100% handgeschriebener Code, keine externe Assets.
+      </p>
+    </div>
+    <div class="info-stats">
+      <div class="stat-card">
+        <div class="stat-number">60</div>
+        <div class="stat-label">FPS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Gegnertypen</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Wellen</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">7</div>
+        <div class="stat-label">Soundeffekte</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTROLS -->
+<section id="controls">
+  <div class="section-header">
+    <div class="section-label">// 02 — Steuerung</div>
+    <h2 class="section-title">So wird<br>gespielt</h2>
+  </div>
+
+  <div class="controls-grid">
+    <div class="control-card">
+      <div class="control-icon">←→</div>
+      <div>
+        <div class="control-title">Bewegen</div>
+        <div class="control-desc">Pfeiltasten Links/Rechts oder A / D — bewege dein Raumschiff horizontal</div>
+      </div>
+    </div>
+    <div class="control-card">
+      <div class="control-icon">▣</div>
+      <div>
+        <div class="control-title">Schießen</div>
+        <div class="control-desc">Leertaste — feuere Laser auf die feindlichen Schiffe</div>
+      </div>
+    </div>
+    <div class="control-card">
+      <div class="control-icon">♥</div>
+      <div>
+        <div class="control-title">Leben</div>
+        <div class="control-desc">Du hast 3 Leben — werde nicht getroffen oder die Feinde landen nicht</div>
+      </div>
+    </div>
+    <div class="control-card">
+      <div class="control-icon">▶</div>
+      <div>
+        <div class="control-title">Start</div>
+        <div class="control-desc">Leertaste auf dem Titelscreen — startet das Spiel sofort</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ENEMIES -->
+<section id="enemies">
+  <div class="section-header">
+    <div class="section-label">// 03 — Charaktere</div>
+    <h2 class="section-title">Die Gegner</h2>
+  </div>
+
+  <div class="enemies-row">
+    <!-- Enemy Type 1: Red -->
+    <div class="enemy-card red">
+      <svg width="72" height="72" viewBox="0 0 72 72" style="margin-bottom:16px">
+        <circle cx="36" cy="36" r="34" fill="rgba(226,75,74,0.15)" stroke="rgba(226,75,74,0.5)" stroke-width="1.5"/>
+        <polygon points="36,14 52,52 42,42 36,48 30,42 20,52" fill="#e24b4a"/>
+        <ellipse cx="36" cy="30" rx="9" ry="10" fill="#ff9090"/>
+      </svg>
+      <div class="enemy-name">Alpha Fighter</div>
+      <div class="enemy-desc">Schnelle Angreifer der ersten Linie. Geringe HP, aber aggressiv und zahlreich.</div>
+      <div class="enemy-hp">HP: 1 (Wave 1-3)</div>
+    </div>
+
+    <!-- Enemy Type 2: Orange -->
+    <div class="enemy-card orange">
+      <svg width="72" height="72" viewBox="0 0 72 72" style="margin-bottom:16px">
+        <circle cx="36" cy="36" r="34" fill="rgba(239,159,39,0.15)" stroke="rgba(239,159,39,0.5)" stroke-width="1.5"/>
+        <polygon points="36,14 52,52 42,42 36,48 30,42 20,52" fill="#ef9f27"/>
+        <ellipse cx="36" cy="30" rx="9" ry="10" fill="#ffd080"/>
+      </svg>
+      <div class="enemy-name">Beta Destroyer</div>
+      <div class="enemy-desc">Mittelschwere Einheit. Braucht mehrere Treffer und wird mit jeder Welle stärker.</div>
+      <div class="enemy-hp">HP: Steigt mit Wellen</div>
+    </div>
+
+    <!-- Enemy Type 3: Teal -->
+    <div class="enemy-card teal">
+      <svg width="72" height="72" viewBox="0 0 72 72" style="margin-bottom:16px">
+        <circle cx="36" cy="36" r="34" fill="rgba(93,202,165,0.15)" stroke="rgba(93,202,165,0.5)" stroke-width="1.5"/>
+        <polygon points="36,14 52,52 42,42 36,48 30,42 20,52" fill="#5dcaa5"/>
+        <ellipse cx="36" cy="30" rx="9" ry="10" fill="#a0ffd8"/>
+      </svg>
+      <div class="enemy-name">Gamma Elite</div>
+      <div class="enemy-desc">Elite-Einheit der höchsten Kategorie. Taucht in späteren Wellen auf — schwer zu besiegen.</div>
+      <div class="enemy-hp">HP: Hoch (späte Wellen)</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LEADERBOARD -->
+<section id="rangliste">
+  <div class="section-header">
+    <div class="section-label">// 04 — Rangliste</div>
+    <h2 class="section-title">Top Spieler</h2>
+  </div>
+
+  <div class="leaderboard">
+    <div class="leaderboard-header">
+      <span>Rang</span>
+      <span>Spieler</span>
+      <span>Score</span>
+      <span>Welle</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-1">01</span>
+      <span class="player-name">CosmicAce</span>
+      <span class="player-score">12,840</span>
+      <span class="player-wave">Wave 18</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-2">02</span>
+      <span class="player-name">StarPilot</span>
+      <span class="player-score">9,620</span>
+      <span class="player-wave">Wave 14</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-3">03</span>
+      <span class="player-name">NebulaNova</span>
+      <span class="player-score">7,450</span>
+      <span class="player-wave">Wave 11</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-other">04</span>
+      <span class="player-name">VoidHunter</span>
+      <span class="player-score">5,210</span>
+      <span class="player-wave">Wave 8</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-other">05</span>
+      <span class="player-name">GalaxyKid</span>
+      <span class="player-score">3,880</span>
+      <span class="player-wave">Wave 6</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-other">06</span>
+      <span class="player-name">OrbitRacer</span>
+      <span class="player-score">2,440</span>
+      <span class="player-wave">Wave 4</span>
+    </div>
+    <div class="leaderboard-row">
+      <span class="rank rank-other">07</span>
+      <span class="player-name">SpaceCadet</span>
+      <span class="player-score">1,120</span>
+      <span class="player-wave">Wave 2</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DOWNLOAD -->
+<section id="download" style="max-width:1200px; margin:0 auto;">
+  <div class="download-section">
+    <div class="section-label" style="margin-bottom:16px">// 05 — Download</div>
+    <h2>Jetzt spielen</h2>
+    <p>
+      Lade die Python-Datei herunter und starte das Spiel lokal auf deinem PC.
+      Du brauchst Python 3 und die Module pygame und numpy.
+    </p>
+
+    <div class="download-requirements">
+      <span class="req-tag">Python 3.x</span>
+      <span class="req-tag">pygame</span>
+      <span class="req-tag">numpy</span>
+      <span class="req-tag">Windows / Mac / Linux</span>
+    </div>
+
+    <a href="GalaxyShooter.py" download="GalaxyShooter.py" class="btn-primary" style="margin: 0 auto 28px; display:inline-flex; animation: pulse-glow 2.5s infinite;">
+      ↓ &nbsp; GalaxyShooter.py herunterladen
+    </a>
+
+    <br/><br/>
+    <div style="font-size:0.8rem; color:rgba(232,244,255,0.3); letter-spacing:0.08em; line-height:1.9;">
+      Installation: &nbsp;<code style="color:var(--teal)">pip install pygame numpy</code>
+      &nbsp;&nbsp;→&nbsp;&nbsp;
+      Starten: &nbsp;<code style="color:var(--teal)">python GalaxyShooter.py</code>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo-foot">GALAXY SHOOTER</div>
+  <div>Entwickelt mit Python &amp; Pygame · 2025</div>
+  <div>Made with ♥ als Schulprojekt</div>
+</footer>
+
+<!-- STARFIELD SCRIPT -->
+<script>
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function makeStar() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.8 + 0.3,
+      speed: Math.random() * 0.4 + 0.1,
+      alpha: Math.random() * 0.6 + 0.2,
+      twinkle: Math.random() * Math.PI * 2
+    };
+  }
+
+  function init() {
+    resize();
+    stars = Array.from({ length: 220 }, makeStar);
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    const t = Date.now() * 0.001;
+    stars.forEach(s => {
+      s.y += s.speed;
+      if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+      const a = s.alpha * (0.7 + 0.3 * Math.sin(t * 1.5 + s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200, 230, 255, ${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  animate();
+</script>
+
+</body>
+</html>
